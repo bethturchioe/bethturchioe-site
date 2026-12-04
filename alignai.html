@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AlignAI Design System · Beth Turchioe</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22f%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2230%22%20height%3D%2230%22%20rx%3D%226%22/%3E%3C/clipPath%3E%3C/defs%3E%3Crect%20x%3D%22.5%22%20y%3D%22.5%22%20width%3D%2231%22%20height%3D%2231%22%20rx%3D%226.5%22%20fill%3D%22%230e0e0e%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.22%22/%3E%3Cg%20clip-path%3D%22url%28%23f%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22miter%22%3E%3Cpath%20d%3D%22M1%2022.15H14.9a3.1%203.1%200%200%200%200-6.2H9.6M9.6%2022.15V9.85H14.3a3.05%203.05%200%200%201%200%206.1%22/%3E%3Cpath%20d%3D%22M18.9%209.85H28.6M23.75%209.85V22.15%22/%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="How Beth Turchioe built the AlignAI design system: foundations, 36+ components and documentation for a B2B SaaS web app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,7 +80,7 @@ main, .page-foot { position: relative; z-index: 2; }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 .nav a, .nav button, .nav .menu-pop, .nav .a11y-pop { pointer-events: auto; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: -.01em; font-size: 15px; white-space: nowrap; }
-.brand-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; color: var(--on-accent); font-family: var(--f-display); font-weight: 700; font-size: 13px; }
+.brand-mark { width: 26px; height: 26px; display: block; flex: none; } .brand-mark svg { display: block; }
 .nav-links { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .nav-links > a { text-decoration: none; font-size: 13.5px; padding: 6px 14px; border-radius: 8px; color: var(--muted); transition: color .2s, background .2s; }
 .nav-links > a:hover, .nav-links > a.is-active { color: var(--ink); background: var(--panel-2); }
@@ -420,7 +421,7 @@ main, .page-foot { position: relative; z-index: 2; }
 <div class="progress" aria-hidden="true"><span></span></div>
 <header class="nav gutter-fixed">
   <div class="wrap">
-    <a class="brand" href="./" aria-label="Beth Turchioe, home"><span class="brand-mark" aria-hidden="true">B</span><span class="bn">Beth Turchioe</span></a>
+    <a class="brand" href="./" aria-label="Beth Turchioe, home"><span class="brand-mark" aria-hidden="true"><svg width="26" height="26" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><clipPath id="btc"><rect x="1" y="1" width="30" height="30" rx="6"/></clipPath></defs><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#0e0e0e" stroke="#fff" stroke-opacity=".22"/><g clip-path="url(#btc)" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="miter"><path d="M1 22.15H14.9a3.1 3.1 0 0 0 0-6.2H9.6M9.6 22.15V9.85H14.3a3.05 3.05 0 0 1 0 6.1"/><path d="M18.9 9.85H28.6M23.75 9.85V22.15"/></g></svg></span><span class="bn">Beth Turchioe</span></a>
     <nav class="nav-links" aria-label="Primary">
       <a href="./#work" data-nav="work" class="keep is-active">Work</a>
       <a href="./#path" data-nav="path">Path</a>
