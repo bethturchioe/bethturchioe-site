@@ -397,6 +397,30 @@ main, .page-foot { position: relative; z-index: 2; }
 .chg-row .now span { color: #8ff0bb; }
 .chg-row .now { color: var(--ink); }
 @media (max-width: 1000px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+/* ---------- touch: swipe between Driver App screens ---------- */
+.flow-nav, .cap-touch { display: none; }
+.screen.rev .scr { transform: translateX(-24px); }
+.screen.rev .scr.on, .screen .scr.on { transform: none; }
+@media (max-width: 1000px) {
+  .phone { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .scr.drag { transition: none; }
+  .phone img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+  .flow-ctrl { width: 100%; max-width: 440px; margin-inline: auto; gap: var(--s2); }
+  .flow-steps { position: relative; }
+  .flow-steps button:not([aria-current]) { position: absolute; visibility: hidden; height: 0; padding: 0; overflow: hidden; }
+  .flow-steps button[aria-current="step"] { cursor: default; touch-action: pan-y; }
+  .flow-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .flow-nav button { all: unset; box-sizing: border-box; width: 48px; height: 48px; border-radius: 14px; border: 1px solid var(--line); display: grid; place-items: center; cursor: pointer; color: var(--ink); background: var(--panel-2); transition: opacity .2s, background .2s; }
+  .flow-nav button:disabled { opacity: .3; cursor: default; }
+  .flow-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .flow-nav svg { width: 20px; height: 20px; }
+  .flow-dots { display: flex; gap: 8px; align-items: center; }
+  .flow-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width .35s var(--ease), background .35s; }
+  .flow-dots i.on { width: 24px; background: var(--green); }
+  .cap-click { display: none; } .cap-touch { display: inline; }
+}
+:root.a11y-motion .flow-dots i { transition: none; }
+
 @media (max-width: 820px) { .chg-row { grid-template-columns: minmax(0, 1fr); gap: 10px; } .big13 { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } }
 </style>
 <script>(function () {
@@ -540,9 +564,15 @@ main, .page-foot { position: relative; z-index: 2; }
                 <button type="button" data-step="3"><b>Follow the charge</b><span>Session time, power and energy, live while the car charges.</span></button>
                 <button type="button" data-step="4"><b>Wrap up</b><span>A summary of the session and a reminder to move your car so others can charge.</span></button>
               </div>
+              <div class="flow-nav">
+                <button type="button" id="flowPrev" aria-label="Previous screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <div class="flow-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+                <button type="button" id="flowNext" aria-label="Next screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              </div>
+              <p class="flow-live sr-only" aria-live="polite" id="flowLive"></p>
             </div>
           </div>
-          <figcaption><b>Fig. 1</b> The core driver flow from the final Figma designs. Click a step to see its screen.</figcaption>
+          <figcaption><b>Fig. 1</b> The core driver flow from the final Figma designs. <span class="cap-click">Click a step to see its screen.</span><span class="cap-touch">Swipe the phone or use the arrows to see each screen.</span></figcaption>
         </figure>
         <h3>Cross-functional by default</h3>
         <p>Design and development ran at the same time. Regular alignment meetings, detailed annotations with multimedia references and steady async communication kept us in sync. By the time I reviewed the app in design QA, it matched the specs and worked as intended.</p>
@@ -789,12 +819,53 @@ main, .page-foot { position: relative; z-index: 2; }
   var steps = Array.prototype.slice.call(document.querySelectorAll("#flowSteps button"));
   var phone = document.getElementById("phone");
   var LABELS = ["Find Charger map showing nearby chargers as green and yellow pins", "Charger Details sheet for Wells 10, marked Available, with address, hours, fees and a Start Charging button", "Scan QR Code or Enter Charger ID screen, with a camera window and a Charger ID field", "Charging In Progress screen with a battery indicator, session duration, kW and kWh", "Charging Session Complete screen with session duration, end time, energy delivered and an illustration of returning the plug"];
-  function go(i) {
+  var cur = 0, screenEl = phone.querySelector(".screen");
+  var prevB = document.getElementById("flowPrev"), nextB = document.getElementById("flowNext"), liveEl = document.getElementById("flowLive");
+  var dots = Array.prototype.slice.call(document.querySelectorAll(".flow-dots i"));
+  function go(i, announce) {
+    i = Math.max(0, Math.min(screens.length - 1, i));
+    screenEl.classList.toggle("rev", i < cur);
+    cur = i;
     screens.forEach(function (s, j) { s.classList.toggle("on", j === i); });
     steps.forEach(function (b, j) { if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    dots.forEach(function (d, j) { d.classList.toggle("on", j === i); });
+    prevB.disabled = i === 0; nextB.disabled = i === screens.length - 1;
     phone.setAttribute("aria-label", "Driver App: " + LABELS[i]);
+    if (announce) liveEl.textContent = "Screen " + (i + 1) + " of " + screens.length + ": " + steps[i].querySelector("b").textContent;
+    if (i === 3) window.dispatchEvent(new Event("ap-live-restart"));
   }
   steps.forEach(function (b, i) { b.addEventListener("click", function () { go(i); }); });
+  prevB.addEventListener("click", function () { go(cur - 1, true); });
+  nextB.addEventListener("click", function () { go(cur + 1, true); });
+  prevB.disabled = true;
+  /* swipe left/right on the phone or the step card (touch layouts) */
+  var touchMQ = window.matchMedia("(max-width: 1000px)");
+  function swipeable(el) {
+    var x0 = null, y0 = 0, dx = 0, horiz = null, id = null;
+    el.addEventListener("pointerdown", function (e) {
+      if (!touchMQ.matches || (e.pointerType === "mouse" && e.button !== 0)) return;
+      x0 = e.clientX; y0 = e.clientY; dx = 0; horiz = null; id = e.pointerId;
+      try { el.setPointerCapture(id); } catch (err) {}
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (x0 === null || e.pointerId !== id) return;
+      dx = e.clientX - x0; var dy = e.clientY - y0;
+      if (horiz === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) horiz = Math.abs(dx) > Math.abs(dy);
+      if (!horiz) return;
+      if (document.documentElement.classList.contains("a11y-motion")) return;
+      var edge = (cur === 0 && dx > 0) || (cur === screens.length - 1 && dx < 0);
+      var s = screens[cur]; s.classList.add("drag"); s.style.transform = "translateX(" + (dx * (edge ? .15 : .45)) + "px)";
+    });
+    function end(e) {
+      if (x0 === null || e.pointerId !== id) return;
+      var s = screens[cur]; s.classList.remove("drag"); s.style.transform = "";
+      if (horiz && e.type !== "pointercancel" && Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1), true);
+      x0 = null;
+    }
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  }
+  swipeable(phone); swipeable(document.getElementById("flowSteps"));
+  phone.addEventListener("dragstart", function (e) { e.preventDefault(); });
   /* live data on the charging screen */
   var dEl = document.getElementById("lvDur"), kEl = document.getElementById("lvKw"), hEl = document.getElementById("lvKwh"), fill = document.getElementById("btFill");
   var start = performance.now(), live = true;
@@ -811,7 +882,7 @@ main, .page-foot { position: relative; z-index: 2; }
     var pct = Math.min(.96, .2 + .6 * e + (ramp >= 1 && !calm ? ((t - start - 5000) / 60000) : 0));
     fill.setAttribute("width", (134 * pct).toFixed(1));
   }
-  steps.forEach(function (b, i) { b.addEventListener("click", function () { if (i === 3) start = performance.now(); }); });
+  window.addEventListener("ap-live-restart", function () { start = performance.now(); });
   requestAnimationFrame(frame);
 })();
 </script>
