@@ -478,7 +478,8 @@ kbd { font-family: var(--f-mono); font-size: 10px; border: 1px solid currentColo
   .skill, .skill:nth-child(-n+2), .skill:last-child { grid-column: auto; }
   .people { grid-template-columns: 1fr; }
   .contact { padding-top: calc(var(--s12) + 8px); gap: 40vh; }
-  #ghost, #inspect, #annos { display: none; }
+  #ghost, #inspect { display: none; }
+  #annos .anno:not(.loc) { display: none; }
   .quote-panel { min-height: 0; }
   .words-copy .head-row::before { right: -16px; left: -16px; }
 }
@@ -2152,7 +2153,9 @@ async function start() {
       if (bt !== a.lastB) { a.bEl.textContent = bt; a.lastB = bt; }
       if (st !== a.lastS) { a.sEl.textContent = st; a.lastS = st; }
       const ew = a.el.offsetWidth;
-      let x = a.flip ? sx - ew : sx;
+      const fl = a.flip ? sx - ew >= 8 : sx + ew > W - 8;
+      if (fl !== a.fl) { a.el.classList.toggle("flip", fl); a.fl = fl; }
+      let x = fl ? sx - ew : sx;
       x = Math.max(8, Math.min(W - ew - 8, x));
       a.el.style.transform = "translate(" + x.toFixed(1) + "px," + (sy - 14).toFixed(1) + "px)";
       a.el.style.opacity = (w * w).toFixed(3);
